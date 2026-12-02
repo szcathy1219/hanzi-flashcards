@@ -2,8 +2,12 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#fff6d9">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="识字小乐园">
   <title>识字小乐园</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -13,7 +17,10 @@
   <!-- ========== 首页 ========== -->
   <section id="home" class="screen active">
     <h1 class="title">🌈 识字小乐园</h1>
-    <p class="subtitle">选一组卡片，开始翻吧！</p>
+    <div class="mascot-row">
+      <div class="mascot" aria-hidden="true">🐼</div>
+      <div class="bubble">小朋友，今天想学什么呀？<br>选一组卡片，开始翻吧！</div>
+    </div>
     <div id="weekly-focus" class="weekly-focus"></div>
     <details id="char-section" class="pack-section pack-chars">
       <summary><span class="pack-title">🔤 识字卡片</span><span id="char-count" class="pack-count"></span><span class="pack-arrow">▼</span></summary>
@@ -27,13 +34,14 @@
       <button id="btn-review" class="big-btn orange">🔁 复习还不会的</button>
       <button id="btn-wall" class="big-btn purple">🏆 我学会的</button>
     </div>
+    <div class="meadow" aria-hidden="true">🌷🌱🐣🌼🍄🌱🐞🌻🌱🐰🌷🌼</div>
     <a class="parent-link" href="parent.html">👨‍👩‍👧 家长管理</a>
   </section>
 
   <!-- ========== 闪卡 ========== -->
   <section id="play" class="screen">
+    <nav id="crumbs-play" class="crumbs" aria-label="当前位置"></nav>
     <div class="topbar">
-      <button id="btn-home" class="icon-btn" aria-label="回首页">🏠</button>
       <div class="progress"><div id="progress-fill" class="progress-fill"></div></div>
       <span id="progress-text" class="progress-text">0/0</span>
     </div>
@@ -66,7 +74,9 @@
 
   <!-- ========== 结果 ========== -->
   <section id="result" class="screen">
+    <nav id="crumbs-result" class="crumbs" aria-label="当前位置"></nav>
     <div class="result-box">
+      <div id="result-mascot" class="result-mascot" aria-hidden="true">🐼</div>
       <div id="result-stars" class="result-stars"></div>
       <h2 id="result-title" class="result-title"></h2>
       <p id="result-text" class="result-text"></p>
@@ -85,11 +95,11 @@
 
   <!-- ========== 第二关：造句 ========== -->
   <section id="build" class="screen">
-    <div class="topbar">
-      <button id="btn-home4" class="icon-btn" aria-label="返回">🏠</button>
-      <h2 class="wall-title">✏️ 第二关：造句</h2>
+    <nav id="crumbs-build" class="crumbs" aria-label="当前位置"></nav>
+    <div class="mascot-row small">
+      <div class="mascot" aria-hidden="true">🐼</div>
+      <div class="bubble">用学会的字和词，排成一句话吧！<br>点上面的卡片可以拿掉。</div>
     </div>
-    <p class="subtitle">点下面的字和词，排成一句话！点上面的卡片可以拿掉。</p>
     <div id="sentence" class="sentence-strip"></div>
     <div class="build-actions">
       <button id="btn-read"  class="icon-btn speak" aria-label="读一读">🔊</button>
@@ -104,10 +114,8 @@
 
   <!-- ========== 我学会的字 ========== -->
   <section id="wall" class="screen">
-    <div class="topbar">
-      <button id="btn-home3" class="icon-btn" aria-label="回首页">🏠</button>
-      <h2 class="wall-title">🏆 我学会的</h2>
-    </div>
+    <nav id="crumbs-wall" class="crumbs" aria-label="当前位置"></nav>
+    <h2 class="wall-title">🏆 我学会的</h2>
     <p id="wall-text" class="subtitle"></p>
     <div id="wall-grid" class="char-grid wall-grid"></div>
     <div id="wall-word-grid" class="char-grid wall-grid"></div>
@@ -115,6 +123,17 @@
 
 </div>
 <div id="confetti" class="confetti"></div>
+<!-- 背景装饰：慢慢飘的小图案 -->
+<div class="decor" aria-hidden="true">
+  <span style="top:6%;left:3%;--d:0s">☁️</span>
+  <span style="top:14%;right:4%;--d:-3s">☁️</span>
+  <span style="top:38%;left:2%;--d:-6s">🎈</span>
+  <span style="top:30%;right:3%;--d:-2s">🦋</span>
+  <span style="top:62%;left:4%;--d:-4s">⭐</span>
+  <span style="top:56%;right:2%;--d:-7s">🌈</span>
+  <span style="top:82%;left:6%;--d:-1s">🐝</span>
+  <span style="top:78%;right:6%;--d:-5s">✨</span>
+</div>
 
 <script src="words.js"></script>
 <script src="dict.js"></script>

@@ -10,8 +10,10 @@
 
   let CHAR_LESSONS = [], WORD_LESSONS = [], ITEMS = new Map(); // key -> item
   function reloadData() {
-    CHAR_LESSONS = H.getLessons().map((l) => ({ name: l.name, items: l.chars.map(fromChar) }));
-    WORD_LESSONS = H.getWordLessons().map((l) => ({ name: l.name, items: l.words.map(fromWord) }));
+    // 组图标：words.js 里写的 icon，没写就用组里第一个有 emoji 的字词
+    const withIcon = (l, items) => ({ name: l.name, icon: l.icon || items.find((it) => it.emoji)?.emoji || "📘", items });
+    CHAR_LESSONS = H.getLessons().map((l) => withIcon(l, l.chars.map(fromChar)));
+    WORD_LESSONS = H.getWordLessons().map((l) => withIcon(l, l.words.map(fromWord)));
     ITEMS = new Map();
     [...CHAR_LESSONS, ...WORD_LESSONS].forEach((l) => l.items.forEach((it) => { if (!ITEMS.has(it.key)) ITEMS.set(it.key, it); }));
   }
@@ -35,6 +37,7 @@
   function tone(freqs) {
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
       const t0 = actx.currentTime;
       freqs.forEach((f, i) => {
         const o = actx.createOscillator(), g = actx.createGain();
@@ -87,7 +90,45 @@
   }
 
   // ---------- 首页 ----------
-  function lessonCard(name, items, cls, isWord) {
+  // ---------- 面包屑 ----------
+  // trail：这一轮从哪里来，例如 [{ label: "📝 词语卡片", section: "word-section" }, { label: "🦁 动物" }]
+  const SECTION_CHAR = { label: "🔤 识字卡片", section: "char-section" };
+  const SECTION_WORD = { label: "📝 词语卡片", section: "word-section" };
+
+  /** 回首页；section = 顺便展开首页的哪一栏 */
+  function goHome(section) {
+    renderHome();
+    if (section) {
+      const d = $("#" + section);
+      d.open = true;
+      d.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function renderCrumbs(screen, parts) {
+    const nav = $("#crumbs-" + screen);
+    nav.innerHTML = "";
+    const home = el("button", "home-pill", "🏠 首页");
+    home.setAttribute("aria-label", "回首页");
+    home.onclick = () => goHome();
+    nav.append(home);
+    parts.forEach((p, i) => {
+      // 每一节 = 分隔符 + 名字；“识字卡片 / 词语卡片”这一节在手机上隐藏，保证一行放得下
+      const item = el("span", "crumb-item" + (p.section ? " is-section" : ""));
+      item.append(el("span", "crumb-sep", "›"));
+      const last = i === parts.length - 1;
+      if (p.section && !last) {
+        const b = el("button", "crumb link", p.label);
+        b.onclick = () => goHome(p.section);
+        item.append(b);
+      } else {
+        item.append(el("span", "crumb" + (last ? " current" : ""), p.label));
+      }
+      nav.append(item);
+    });
+  }
+
+  function lessonCard(name, items, cls, isWord, icon) {
     const mastered = items.filter((it) => isMastered(it.key)).length;
     const btn = el("button", "lesson-card " + cls);
     btn.append(
@@ -96,7 +137,8 @@
       el("div", "lesson-name", name),
       el("div", "lesson-stat", `⭐ ${mastered} / ${items.length}`),
     );
-    btn.onclick = () => startSession(items);
+    btn.prepend(el("div", "lesson-icon", icon));
+    btn.onclick = () => startSession(items, [isWord ? SECTION_WORD : SECTION_CHAR, { label: `${icon} ${name}` }]);
     return btn;
   }
 
@@ -113,7 +155,7 @@
       el("div", "lesson-preview hanzi" + (hasWord ? " words-preview" : ""), preview),
       el("div", "lesson-stat", `⭐ ${mastered} / ${items.length} · 点我开始！`),
     );
-    btn.onclick = () => startSession(items);
+    btn.onclick = () => startSession(items, [{ label: "⭐ 本周重点" }]);
     return btn;
   }
 
@@ -128,14 +170,14 @@
 
     const list = $("#lesson-list");
     list.innerHTML = "";
-    CHAR_LESSONS.forEach((l, i) => l.items.length && list.append(lessonCard(l.name, l.items, "c" + (i % 6), false)));
+    CHAR_LESSONS.forEach((l, i) => l.items.length && list.append(lessonCard(l.name, l.items, "c" + (i % 6), false, l.icon)));
     const nChar = CHAR_LESSONS.reduce((n, l) => n + l.items.length, 0);
     $("#char-section").hidden = !list.children.length;
     $("#char-count").textContent = `${list.children.length} 组 · ${nChar} 个字`;
 
     const wlist = $("#word-lesson-list");
     wlist.innerHTML = "";
-    WORD_LESSONS.forEach((l, i) => l.items.length && wlist.append(lessonCard(l.name, l.items, "c" + ((i + 3) % 6), true)));
+    WORD_LESSONS.forEach((l, i) => l.items.length && wlist.append(lessonCard(l.name, l.items, "c" + ((i + 3) % 6), true, l.icon)));
     const nWord = WORD_LESSONS.reduce((n, l) => n + l.items.length, 0);
     $("#word-section").hidden = !wlist.children.length;
     $("#word-count").textContent = `${wlist.children.length} 组 · ${nWord} 个词`;
@@ -165,10 +207,11 @@
   let S = null; // 当前一轮的状态
   const card = $("#card");
 
-  function startSession(items) {
+  function startSession(items, trail = []) {
     if (!items.length) return;
     S = {
       items: [...items],
+      trail,
       queue: shuffle([...items]),
       total: items.length,
       done: 0,
@@ -178,6 +221,7 @@
       flipped: false,
       busy: false,
     };
+    renderCrumbs("play", [...trail, { label: "第一关：闪卡" }]);
     show("play");
     nextCard();
   }
@@ -284,22 +328,49 @@
       S.done++;
       S.known.add(S.cur.key);
       tone(SOUND_YES);
-      showFeedback(["👍", "🌟", "🎉", "😄", "💯"][Math.floor(Math.random() * 5)]);
+      cheer(PRAISE);
     } else {
       S.missed.add(S.cur.key);
       // 不会的插回去，隔两张再出现
       S.queue.splice(Math.min(2, S.queue.length), 0, S.cur);
       tone(SOUND_NO);
-      showFeedback("💪");
+      cheer(ENCOURAGE);
     }
     updateProgress();
     renderStrip();
-    setTimeout(nextCard, 650);
+    setTimeout(nextCard, FEEDBACK_MS);
   }
 
-  function showFeedback(emoji) {
+  // ---------- 答题后的表扬 / 鼓励（显示 + 朗读） ----------
+  const PRAISE = [
+    { emoji: "👍", text: "你真棒！" },
+    { emoji: "🌟", text: "太优秀了！" },
+    { emoji: "🏆", text: "了不起！" },
+    { emoji: "😎", text: "这么难的你都会！" },
+    { emoji: "🖌️", text: "真有两把刷子！" },
+  ];
+  const ENCOURAGE = [
+    { emoji: "👀", text: "没关系，下次仔细看。" },
+    { emoji: "📚", text: "这个有点难，多看几次就会了。" },
+    { emoji: "💪", text: "加油哦！" },
+    { emoji: "🔁", text: "再试一次！" },
+    { emoji: "🌈", text: "你一定行！" },
+  ];
+  const FEEDBACK_MS = 1300; // 给表扬语音留出时间，再翻到下一张
+  const lastCheer = new Map(); // 同一组不连着说同一句
+  function cheer(list) {
+    let i;
+    do { i = Math.floor(Math.random() * list.length); } while (list.length > 1 && i === lastCheer.get(list));
+    lastCheer.set(list, i);
+    const c = list[i];
+    showFeedback(c.emoji, c.text);
+    speak(c.text);
+  }
+
+  function showFeedback(emoji, text) {
     const f = $("#feedback");
-    f.textContent = emoji;
+    f.innerHTML = "";
+    f.append(el("div", "feedback-emoji", emoji), el("div", "feedback-text", text));
     f.classList.remove("show");
     void f.offsetWidth;
     f.classList.add("show");
@@ -333,6 +404,8 @@
     const canBuild = S.items.length >= 2;
     $("#btn-next").hidden = !canBuild;
     $("#next-hint").textContent = canBuild ? `用这一关的 ${S.total} ${u}来造句吧！` : "多学几个字词，就可以造句啦！";
+    $("#result-mascot").textContent = ["", "🐼💪", "🐼👏", "🐼🏆"][stars];
+    renderCrumbs("result", [...S.trail, { label: "第一关：完成！" }]);
     show("result");
     tone(SOUND_WIN);
     confetti(stars * 12);
@@ -375,6 +448,7 @@
     });
     $("#my-sentences").innerHTML = "";
     renderSentence();
+    renderCrumbs("build", [...S.trail, { label: "第二关：造句" }]);
     show("build");
   }
 
@@ -424,7 +498,6 @@
   }
 
   $("#btn-next").onclick = () => startBuild(S.items);
-  $("#btn-home4").onclick = renderHome;
   $("#btn-read").onclick = () => B && speak(sentenceText());
   $("#btn-undo").onclick = () => { if (B) { B.tiles.pop(); renderSentence(); } };
   $("#btn-clear").onclick = () => { if (B) { B.tiles = []; renderSentence(); } };
@@ -444,6 +517,7 @@
     const wgrid = $("#wall-word-grid");
     wgrid.innerHTML = "";
     words.forEach((it) => wgrid.append(tile(it.text)));
+    renderCrumbs("wall", [{ label: "🏆 我学会的" }]);
     show("wall");
   }
 
@@ -457,12 +531,10 @@
   };
   $("#btn-yes").onclick = () => answer(true);
   $("#btn-no").onclick = () => answer(false);
-  $("#btn-home").onclick = renderHome;
   $("#btn-home2").onclick = renderHome;
-  $("#btn-home3").onclick = renderHome;
-  $("#btn-again").onclick = () => startSession(S.items);
-  $("#btn-missed").onclick = () => startSession(S.items.filter((it) => S.missed.has(it.key)));
-  $("#btn-review").onclick = () => startSession(reviewList());
+  $("#btn-again").onclick = () => startSession(S.items, S.trail);
+  $("#btn-missed").onclick = () => startSession(S.items.filter((it) => S.missed.has(it.key)), [...S.trail.filter((p) => p.label !== "💪 练习不会的"), { label: "💪 练习不会的" }]);
+  $("#btn-review").onclick = () => startSession(reviewList(), [{ label: "🔁 复习" }]);
   $("#btn-wall").onclick = renderWall;
 
   // 家长在另一个标签页改了设置 → 首页自动刷新

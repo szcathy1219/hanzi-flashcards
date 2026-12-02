@@ -3,6 +3,7 @@
 // ============================================================
 //  每一组（lesson）包含：
 //    name  : 组名，显示在首页
+//    icon  : 组的小图标（emoji），可选
 //    chars : 这一组的字
 //
 //  每个字包含：
@@ -18,6 +19,7 @@
 window.LESSONS = [
   {
     name: "数字宝宝",
+    icon: "🔢",
     chars: [
       { char: "一", pinyin: "yī",  words: ["一个", "一天"],   emoji: "☝️" },
       { char: "二", pinyin: "èr",  words: ["二月", "十二"],   emoji: "✌️" },
@@ -33,6 +35,7 @@ window.LESSONS = [
   },
   {
     name: "大自然",
+    icon: "🌳",
     chars: [
       { char: "日", pinyin: "rì",   words: ["日出", "生日"],  emoji: "☀️" },
       { char: "月", pinyin: "yuè",  words: ["月亮", "月饼"],  emoji: "🌙" },
@@ -48,6 +51,7 @@ window.LESSONS = [
   },
   {
     name: "我的身体",
+    icon: "🧒",
     chars: [
       { char: "人", pinyin: "rén",  words: ["大人", "人们"],  emoji: "🧍" },
       { char: "口", pinyin: "kǒu",  words: ["口水", "门口"],  emoji: "👄" },
@@ -74,6 +78,7 @@ window.LESSONS = [
 window.WORD_LESSONS = [
   {
     name: "时间词",
+    icon: "⏰",
     words: [
       { word: "以前", sentence: "以前我不会游泳。" },
       { word: "以后", sentence: "吃完饭以后去散步。" },
@@ -85,6 +90,7 @@ window.WORD_LESSONS = [
   },
   {
     name: "身边的人",
+    icon: "🧑‍🤝‍🧑",
     words: [
       { word: "老师", sentence: "老师教我们写字。" },
       { word: "医生", sentence: "医生给我看病。" },
@@ -96,6 +102,7 @@ window.WORD_LESSONS = [
   },
   {
     name: "问一问",
+    icon: "❓",
     words: [
       { word: "怎么", sentence: "这道题怎么做？" },
       { word: "什么", sentence: "你在看什么？" },
@@ -105,6 +112,7 @@ window.WORD_LESSONS = [
   },
   {
     name: "家庭树",
+    icon: "👨‍👩‍👧‍👦",
     words: [
       { word: "爷爷", sentence: "爷爷是爸爸的爸爸。" },
       { word: "奶奶", sentence: "奶奶是爸爸的妈妈。" },
@@ -122,6 +130,7 @@ window.WORD_LESSONS = [
   },
   {
     name: "职业",
+    icon: "🧑‍🚒",
     words: [
       { word: "老师", sentence: "老师在教室里上课。" },
       { word: "医生", sentence: "医生在医院给人看病。" },
@@ -139,6 +148,7 @@ window.WORD_LESSONS = [
   },
   {
     name: "动物",
+    icon: "🦁",
     words: [
       { word: "小猫", sentence: "小猫喜欢吃鱼。" },
       { word: "小狗", sentence: "小狗汪汪叫。" },
@@ -156,6 +166,7 @@ window.WORD_LESSONS = [
   },
   {
     name: "节日",
+    icon: "🧧",
     words: [
       { word: "春节", emoji: "🧧", sentence: "春节我们一起吃饺子。" },
       { word: "除夕", emoji: "🧨", sentence: "除夕晚上全家吃年夜饭。" },

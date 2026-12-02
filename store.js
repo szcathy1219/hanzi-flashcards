@@ -124,10 +124,11 @@
   function getLessons() {
     const base = (window.LESSONS || []).map((l) => ({
       name: l.name || "未命名",
+      icon: l.icon || "",
       chars: (l.chars || []).filter((c) => c && c.char).map(cleanChar),
     }));
     const custom = getCustom();
-    if (custom.length) base.push({ name: CUSTOM_GROUP, chars: custom, custom: true });
+    if (custom.length) base.push({ name: CUSTOM_GROUP, icon: "✏️", chars: custom, custom: true });
     return base;
   }
   // ---------- 词库 ----------
@@ -147,10 +148,11 @@
   function getWordLessons() {
     const base = (window.WORD_LESSONS || []).map((l) => ({
       name: l.name || "未命名",
+      icon: l.icon || "",
       words: (l.words || []).map((w) => (typeof w === "string" ? { word: w } : w)).filter((w) => w && w.word).map(cleanWord),
     }));
     const custom = getCustomWords();
-    if (custom.length) base.push({ name: CUSTOM_WORD_GROUP, words: custom, custom: true });
+    if (custom.length) base.push({ name: CUSTOM_WORD_GROUP, icon: "📝", words: custom, custom: true });
     return base;
   }
   function getAllWords() {

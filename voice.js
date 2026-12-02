@@ -79,6 +79,7 @@
     if (!ok) return report("error", "unsupported");
     if (!text) return;
     const my = ++gen;
+    const wasBusy = speechSynthesis.speaking || speechSynthesis.pending;
     speechSynthesis.cancel();
     if (speechSynthesis.paused) speechSynthesis.resume(); // Chrome 偶尔卡在暂停状态
     keep = [];
@@ -117,8 +118,26 @@
       keep.push(u);
       speechSynthesis.speak(u);
     };
-    // Chrome：cancel() 之后立刻 speak() 有时会被吞掉，稍等一下再读
-    setTimeout(() => attempt(opts.voice || current(), false), 40);
+    // Chrome：cancel() 之后立刻 speak() 有时会被吞掉，所以正在读的时候稍等一下再读；
+    // 没在读的时候直接读 —— iOS Safari 要求在点击事件里同步调用 speak()，延迟了会没声音
+    const v0 = opts.voice || current();
+    if (wasBusy) setTimeout(() => attempt(v0, false), 40);
+    else attempt(v0, false);
+  }
+
+  // iOS / 部分安卓浏览器：第一次点屏幕时“解锁”朗读（读一个无声的空格）
+  if (ok) {
+    const unlock = () => {
+      try {
+        const u = new SpeechSynthesisUtterance(" ");
+        u.volume = 0;
+        speechSynthesis.speak(u);
+      } catch (e) {}
+      window.removeEventListener("touchend", unlock, true);
+      window.removeEventListener("click", unlock, true);
+    };
+    window.addEventListener("touchend", unlock, true);
+    window.addEventListener("click", unlock, true);
   }
 
   window.HanziVoice = {

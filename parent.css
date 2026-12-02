@@ -235,3 +235,57 @@ td.char.word { font-size: 22px; white-space: nowrap; }
 .voice-status { margin: 8px 0 0; font-size: 14px; min-height: 1.4em; color: var(--ink-2); }
 .voice-status.ok { color: var(--good); }
 .voice-status.bad { color: var(--critical); }
+
+/* =====================================================================
+   手机适配
+   ===================================================================== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, a, summary, label.btn { touch-action: manipulation; }
+.main > * { min-width: 0; }                     /* 防止表格把整页撑宽 */
+body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+
+@media (max-width: 640px) {
+  body { font-size: 15px; }
+  input[type="text"], input[type="number"], select { font-size: 16px; }   /* iOS 小于 16px 会自动放大页面 */
+  .header { padding: 16px 12px 4px; flex-wrap: wrap; }
+  .header h1 { font-size: 22px; }
+  .main { padding: 8px 10px 40px; gap: 12px; }
+  .panel { padding: 14px 12px; border-radius: 14px; }
+  .panel-head { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .panel-head h2 { font-size: 17px; }
+  .panel-head .row { width: 100%; justify-content: space-between; }
+  .inline { width: 100%; }
+  .lib-select, #week-select, #voice-select { flex: 1; min-width: 0; width: 100%; }
+  .field { max-width: none; }
+  .row input[type="text"] { flex: 1 1 100%; }
+  .row .btn { flex: 1 1 auto; justify-content: center; }
+  .chip { font-size: 22px; }
+  .chip.word { font-size: 20px; }
+  .lib-tile { width: 42px; height: 42px; font-size: 24px; }
+  .lib-tile.word { font-size: 19px; padding: 0 10px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tile { padding: 10px; }
+  .tile .value { font-size: 22px; }
+  .table { font-size: 13px; }
+  .table th, .table td { padding: 6px 5px; }
+  .table td.char { font-size: 22px; }
+  .meter { min-width: 0; gap: 4px; }
+  .meter-track { flex-basis: 44px; }
+  .meter-val { min-width: 32px; }
+  /* 考察表：手机上去掉“认识”列（正确率里已经有），拼音不换行 */
+  table:has(#stats-body) th:nth-child(4), #stats-body td:nth-child(4) { display: none; }
+  #stats-body td:nth-child(2) { white-space: nowrap; font-size: 12px; }
+  .status { gap: 4px; font-size: 12px; }
+  #stats-body .meter-track { display: none; }       /* 手机上正确率只显示百分比 */
+  #stats-body td.char { font-size: 19px; }
+  #stats-body td.char.word { font-size: 17px; }
+  .item-form { grid-template-columns: 1fr 1fr; }
+  .item-form #ff-text { grid-column: 1 / -1; }
+  .item-form #ff-extra, .item-form button { grid-column: 1 / -1; }
+  #item-body input[type="text"] { min-width: 90px; }
+  .sentence-row { flex-wrap: wrap; gap: 4px 10px; }
+  .sentence-row .text { flex-basis: 100%; order: -1; font-size: 20px; }
+  .sentence-row .when { min-width: 0; }
+  .voice-grid { grid-template-columns: 1fr; gap: 4px; }
+  .toast { bottom: max(16px, env(safe-area-inset-bottom)); max-width: 90vw; text-align: center; }
+}
