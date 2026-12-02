@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>家长管理台 · 识字小乐园</title>
+  <link rel="stylesheet" href="parent.css">
+</head>
+<body>
+
+<header class="header">
+  <div>
+    <h1>📋 家长管理台</h1>
+    <p class="muted">本周：<span id="this-week"></span></p>
+  </div>
+  <a class="btn" href="index.html">← 返回游戏</a>
+</header>
+
+<main class="main">
+
+  <!-- 1. 本周重点 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>⭐ 本周重点 <span id="weekly-count" class="muted"></span></h2>
+      <span id="save-status" class="save-status"></span>
+    </div>
+    <div id="stale-banner" class="banner" hidden>
+      <span id="stale-text"></span>
+      <button id="btn-carry" class="btn primary small">沿用到本周</button>
+    </div>
+    <label class="field">
+      <span>标题（显示在小朋友首页）</span>
+      <input id="weekly-title" type="text" maxlength="20" placeholder="本周重点">
+    </label>
+
+    <div id="weekly-chips" class="chips"></div>
+    <form id="quick-add" class="row">
+      <input id="quick-input" type="text" placeholder="输入字或词，用空格或逗号分开：王老师 医生 银行 以后 上 下 的 他 我">
+      <button class="btn primary" type="submit">加入</button>
+      <button id="btn-clear-weekly" class="btn danger-ghost" type="button">清空</button>
+    </form>
+    <p id="quick-note" class="note"></p>
+  </section>
+
+  <!-- 2. 字库 / 词库（下拉选择分组） -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>📚 从字库 / 词库挑选</h2>
+      <label class="inline">分组
+        <select id="lib-select" class="lib-select"></select>
+      </label>
+    </div>
+    <p class="muted lib-hint">点字或词加入 / 移出本周重点 · ✓ = 孩子已学会</p>
+    <div id="library"></div>
+  </section>
+
+  <!-- 3. 考察情况 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>📊 考察情况</h2>
+      <label class="inline">查看
+        <select id="week-select"></select>
+      </label>
+    </div>
+    <div id="stat-tiles" class="tiles"></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>字 / 词</th><th>拼音</th><th class="num">练习</th><th class="num">认识</th><th>正确率</th><th>状态</th></tr>
+        </thead>
+        <tbody id="stats-body"></tbody>
+      </table>
+    </div>
+    <p class="note">“已学会”= 连续 2 次点“我认识”。“需加强”= 本周练习 ≥ 2 次且正确率低于 60%。</p>
+  </section>
+
+  <!-- 3b. 造句记录 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>📝 孩子造的句子 <span id="sentence-count" class="muted"></span></h2>
+      <span class="muted">第二关里造好的句子，最新的在最上面</span>
+    </div>
+    <div id="sentence-list" class="sentence-list"></div>
+  </section>
+
+  <!-- 4. 我的字词库 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>✏️ 我的字词库</h2>
+      <div class="row">
+        <span class="muted">单字、词语都可以加；拼音、图标、组词自动填好</span>
+        <button id="btn-autofill" class="btn small" type="button">✨ 一键补全空白项</button>
+      </div>
+    </div>
+    <form id="item-form" class="item-form">
+      <input id="ff-text" type="text" placeholder="字或词，如 上、王老师" autocomplete="off" required>
+      <input id="ff-pinyin" type="text" placeholder="拼音">
+      <input id="ff-emoji" type="text" maxlength="12" placeholder="图标">
+      <input id="ff-extra" type="text" placeholder="组词 / 例句">
+      <button class="btn primary" type="submit">添加</button>
+    </form>
+    <label class="check"><input id="ff-weekly" type="checkbox" checked> 同时加入本周重点</label>
+    <div id="ff-suggest" class="suggest" hidden></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>字 / 词</th><th>拼音</th><th>图标</th><th>组词（单字）/ 例句（词语）</th><th title="本周重点">本周</th><th></th></tr></thead>
+        <tbody id="item-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. 发音设置 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>🔊 发音设置</h2>
+      <span id="voice-current" class="muted"></span>
+    </div>
+    <div class="voice-grid">
+      <label class="field wide"><span>语音（这台设备上的中文语音）</span><select id="voice-select"></select></label>
+      <label class="field"><span>语速 <b id="rate-val"></b></span><input id="voice-rate" type="range" min="0.5" max="1.2" step="0.05"></label>
+    </div>
+    <form id="voice-test-form" class="row">
+      <input id="voice-test" type="text" value="老师好！我是王小明。以前，以后，上，下。">
+      <button class="btn primary" type="submit">▶ 试听</button>
+    </form>
+    <p id="voice-status" class="voice-status" aria-live="polite"></p>
+    <p id="voice-warn" class="note"></p>
+    <details class="voice-help">
+      <summary>声音还是不好听？下载更自然的语音（免费）</summary>
+      <ul>
+        <li><b>Mac</b>：系统设置 → 辅助功能 → 朗读内容 → 系统声音 旁的 ⓘ → 管理声音… → 中文（中国大陆），
+          下载带“高级 / Premium”或“增强 / Enhanced”的版本（如 莉莉、婷婷），然后刷新本页，在上面选它。</li>
+        <li><b>iPad / iPhone</b>：设置 → 辅助功能 → 朗读内容 → 声音 → 中文 → 普通话（中国大陆），下载“增强”版本的声音。</li>
+        <li><b>Windows</b>：用 <b>Edge 浏览器</b>打开本游戏，会出现“Microsoft Xiaoxiao Online (Natural)”等微软在线自然语音，最接近真人（需要联网）。</li>
+        <li><b>Chrome</b>：会有“Google 普通话（中国大陆）”，需要联网。</li>
+      </ul>
+      <p class="muted">语音是每台设备、每个浏览器各自的，换设备后需要重新选一次。</p>
+    </details>
+  </section>
+
+  <!-- 6. 数据 -->
+  <section class="panel">
+    <div class="panel-head"><h2>💾 数据备份</h2></div>
+    <p class="muted">数据只保存在这台设备的浏览器里。换设备时先导出，再在新设备上导入。</p>
+    <div class="row">
+      <button id="btn-export" class="btn">⬇️ 导出备份</button>
+      <label class="btn">⬆️ 导入备份<input id="import-file" type="file" accept=".json,application/json" hidden></label>
+      <button id="btn-reset" class="btn danger-ghost">清空学习记录</button>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="words.js"></script>
+<script src="dict.js"></script>
+<script src="store.js"></script>
+<script src="voice.js"></script>
+<script src="parent.js"></script>
+</body>
+</html>

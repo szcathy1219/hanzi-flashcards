@@ -1,0 +1,237 @@
+:root {
+  --bg: #f6f5f2;
+  --surface: #ffffff;
+  --ink: #1f1f1f;
+  --ink-2: #5e5e5e;
+  --ink-3: #8a8a8a;
+  --line: #e7e7e7;
+  --accent: #ff6f61;
+  --accent-soft: #fff0ee;
+  --meter-track: #efefef;
+  --meter-fill: #3a7bd5;
+  --good: #0aac23;
+  --warning: #fbb315;
+  --critical: #dc3c3d;
+  --neutral: #c2c2c2;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.hanzi, .chip, .lib-tile, td.char { font-family: "KaiTi", "STKaiti", "Kaiti SC", "楷体", serif; }
+.muted { color: var(--ink-2); margin: 0; font-size: 14px; }
+.note { color: var(--ink-3); font-size: 13px; margin: 8px 0 0; }
+.note:empty { display: none; }
+
+/* ---------- 按钮 / 输入 ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  font: inherit; font-size: 14px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn:hover { border-color: #c9c9c9; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { filter: brightness(.95); }
+.btn.small { padding: 4px 10px; font-size: 13px; }
+.btn.danger-ghost { color: var(--critical); }
+.btn.icon { padding: 4px 8px; border: none; background: none; color: var(--ink-3); }
+.btn.icon:hover { color: var(--critical); }
+
+input[type="text"], input[type="number"], select {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  min-width: 0;
+}
+input:focus, select:focus { outline: 2px solid #ffc2bb; border-color: var(--accent); }
+
+/* ---------- 布局 ---------- */
+.header {
+  max-width: 980px; margin: 0 auto; padding: 24px 16px 8px;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+}
+.header h1 { margin: 0; font-size: 26px; }
+.main { max-width: 980px; margin: 0 auto; padding: 8px 16px 48px; display: grid; gap: 16px; }
+.panel { background: var(--surface); border-radius: 16px; padding: 18px 20px; border: 1px solid var(--line); }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.panel-head h2 { margin: 0; font-size: 18px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row input[type="text"] { flex: 1 1 240px; }
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; max-width: 320px; }
+.field span { font-size: 13px; color: var(--ink-2); }
+.inline { display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 14px; }
+.save-status { font-size: 13px; color: var(--good); }
+
+.banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  background: #fff8e6; border: 1px solid #f5dc9c; border-radius: 10px;
+  padding: 8px 12px; margin-bottom: 12px; font-size: 14px;
+}
+
+/* ---------- 本周重点 chips ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; min-height: 56px; margin-bottom: 12px; padding: 8px; border: 1px dashed var(--line); border-radius: 12px; }
+.chips-empty { color: var(--ink-3); font-size: 14px; align-self: center; padding: 0 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 2px;
+  font-size: 28px; line-height: 1;
+  padding: 6px 4px 6px 12px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid #ffd0ca;
+}
+.chip button { font-size: 16px; border: none; background: none; color: var(--ink-3); cursor: pointer; padding: 2px 6px; font-family: system-ui; }
+.chip button:hover { color: var(--critical); }
+.chip.mastered::after { content: "✓"; font-size: 13px; color: var(--good); font-family: system-ui; margin-left: 2px; }
+
+/* ---------- 字库 ---------- */
+.lib-group { margin-bottom: 14px; }
+.lib-group:last-child { margin-bottom: 0; }
+.lib-group-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lib-group-head h3 { margin: 0; font-size: 15px; }
+.lib-group-head .count { color: var(--ink-3); font-size: 13px; }
+.lib-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+.lib-tile {
+  position: relative;
+  width: 48px; height: 48px;
+  font-size: 28px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.lib-tile:hover { border-color: var(--accent); }
+.lib-tile.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.lib-tile .m { position: absolute; top: 1px; right: 3px; font-size: 11px; color: var(--good); font-family: system-ui; }
+.lib-tile.on .m { color: #fff; }
+
+/* ---------- 统计卡片 ---------- */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.tile { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.tile .label { font-size: 13px; color: var(--ink-2); }
+.tile .value { font-size: 28px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tile .sub { font-size: 12px; color: var(--ink-3); }
+
+/* ---------- 表格 ---------- */
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th { text-align: left; font-weight: 500; color: var(--ink-2); font-size: 13px; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.table td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table tr:last-child td { border-bottom: none; }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.table td.char { font-size: 26px; line-height: 1.1; }
+.table td.char .star { font-size: 11px; color: var(--accent); vertical-align: top; font-family: system-ui; }
+.table input[type="text"] { width: 100%; padding: 5px 8px; }
+.table .empty { color: var(--ink-3); text-align: center; padding: 18px; }
+
+/* 正确率条：单色 track + fill，数值用正文墨色 */
+.meter { display: flex; align-items: center; gap: 8px; min-width: 150px; }
+.meter-track { flex: 0 0 100px; height: 8px; border-radius: 4px; background: var(--meter-track); overflow: hidden; }
+.meter-fill { height: 100%; border-radius: 4px; background: var(--meter-fill); }
+.meter-val { font-variant-numeric: tabular-nums; color: var(--ink); min-width: 38px; }
+
+/* 状态：图标 + 文字，颜色只做辅助 */
+.status { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.status .dot { width: 10px; height: 10px; border-radius: 50%; }
+.status.good .dot { background: var(--good); }
+.status.warning .dot { background: var(--warning); }
+.status.critical .dot { background: var(--critical); }
+.status.none .dot { background: var(--neutral); }
+.status.none { color: var(--ink-3); }
+
+/* ---------- 家长添加 ---------- */
+.custom-form { display: grid; grid-template-columns: 64px 1fr 2fr 90px auto; gap: 8px; margin-bottom: 12px; }
+#cf-char { font-size: 20px; text-align: center; font-family: "KaiTi", "STKaiti", serif; }
+@media (max-width: 640px) {
+  .custom-form { grid-template-columns: 64px 1fr; }
+  .custom-form #cf-words, .custom-form button { grid-column: 1 / -1; }
+}
+
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+  background: #2b2b2b; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 14px;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.banner[hidden] { display: none; }
+
+/* ---------- 字典建议 ---------- */
+.suggest { margin: -4px 0 12px; padding: 10px 12px; border-radius: 12px; background: #f7f9ff; border: 1px solid #e1e8f7; font-size: 14px; }
+.suggest[hidden] { display: none; }
+.sg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sg-row + .sg-row { margin-top: 8px; }
+.sg-label { color: var(--ink-2); font-size: 13px; min-width: 64px; }
+.sg-chip {
+  font: inherit; font-size: 15px;
+  padding: 3px 10px; border-radius: 999px;
+  border: 1px solid #cdd8ee; background: #fff; color: var(--ink); cursor: pointer;
+}
+.sg-chip.word { font-family: "KaiTi", "STKaiti", "Kaiti SC", serif; font-size: 18px; }
+.sg-chip.on { background: var(--meter-fill); border-color: var(--meter-fill); color: #fff; }
+.sg-chip:hover { border-color: var(--meter-fill); }
+.alt-readings { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.alt-readings .sg-chip { font-size: 12px; padding: 1px 8px; }
+
+/* ---------- 词语 ---------- */
+.sub-head { font-size: 15px; margin: 16px 0 8px; display: flex; gap: 8px; align-items: baseline; }
+.chip.word { font-size: 24px; }
+.lib-tile.word { width: auto; padding: 0 12px; font-size: 22px; }
+td.char.word { font-size: 22px; white-space: nowrap; }
+.word-form { display: grid; grid-template-columns: 140px 160px 80px 1fr auto; gap: 8px; margin-bottom: 12px; }
+#wf-word { font-size: 18px; font-family: "KaiTi", "STKaiti", "Kaiti SC", serif; }
+@media (max-width: 720px) {
+  .word-form { grid-template-columns: 1fr 1fr; }
+  .word-form #wf-sentence, .word-form button { grid-column: 1 / -1; }
+}
+
+/* ---------- 我的字词库 ---------- */
+.item-form { display: grid; grid-template-columns: 150px 170px 80px 1fr auto; gap: 8px; margin-bottom: 8px; }
+#ff-text { font-size: 18px; font-family: "KaiTi", "STKaiti", "Kaiti SC", serif; }
+@media (max-width: 720px) {
+  .item-form { grid-template-columns: 1fr 1fr; }
+  .item-form #ff-extra, .item-form button { grid-column: 1 / -1; }
+}
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-2); margin-bottom: 12px; cursor: pointer; }
+.kind { font-size: 11px; color: var(--ink-3); border: 1px solid var(--line); border-radius: 6px; padding: 0 4px; margin-left: 6px; vertical-align: middle; font-family: system-ui; }
+.star-toggle { font-size: 18px; background: none; border: none; cursor: pointer; filter: grayscale(1); opacity: .35; padding: 2px 6px; }
+.star-toggle.on { filter: none; opacity: 1; }
+
+/* ---------- 字库下拉 & 造句记录 ---------- */
+.lib-select { min-width: 220px; }
+.lib-hint { margin-bottom: 10px; }
+.sentence-list { display: flex; flex-direction: column; }
+.sentence-row { display: flex; align-items: center; gap: 12px; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.sentence-row:last-child { border-bottom: none; }
+.sentence-row .when { color: var(--ink-3); font-size: 13px; min-width: 92px; font-variant-numeric: tabular-nums; }
+.sentence-row .text { flex: 1; font-size: 22px; font-family: "KaiTi", "STKaiti", "Kaiti SC", serif; }
+.sentence-row .tiles { display: flex; flex-wrap: wrap; gap: 4px; }
+.sentence-row .tiles span { font-size: 12px; color: var(--ink-2); background: #f3f3f3; border-radius: 6px; padding: 1px 6px; }
+.sentence-more { align-self: center; margin-top: 8px; }
+
+/* ---------- 发音设置 ---------- */
+.voice-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: end; }
+.voice-grid .field { max-width: none; margin-bottom: 10px; }
+.voice-grid input[type="range"] { width: 100%; accent-color: var(--accent); }
+@media (max-width: 640px) { .voice-grid { grid-template-columns: 1fr; } }
+.voice-help { margin-top: 12px; font-size: 14px; color: var(--ink-2); }
+.voice-help summary { cursor: pointer; color: var(--ink); }
+.voice-help ul { margin: 8px 0; padding-left: 20px; line-height: 1.7; }
+.voice-status { margin: 8px 0 0; font-size: 14px; min-height: 1.4em; color: var(--ink-2); }
+.voice-status.ok { color: var(--good); }
+.voice-status.bad { color: var(--critical); }

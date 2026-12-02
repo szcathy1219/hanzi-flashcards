@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>识字小乐园</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ========== 首页 ========== -->
+  <section id="home" class="screen active">
+    <h1 class="title">🌈 识字小乐园</h1>
+    <p class="subtitle">选一组卡片，开始翻吧！</p>
+    <div id="weekly-focus" class="weekly-focus"></div>
+    <details id="char-section" class="pack-section pack-chars">
+      <summary><span class="pack-title">🔤 识字卡片</span><span id="char-count" class="pack-count"></span><span class="pack-arrow">▼</span></summary>
+      <div id="lesson-list" class="lesson-list"></div>
+    </details>
+    <details id="word-section" class="pack-section pack-words">
+      <summary><span class="pack-title">📝 词语卡片</span><span id="word-count" class="pack-count"></span><span class="pack-arrow">▼</span></summary>
+      <div id="word-lesson-list" class="lesson-list"></div>
+    </details>
+    <div class="home-actions">
+      <button id="btn-review" class="big-btn orange">🔁 复习还不会的</button>
+      <button id="btn-wall" class="big-btn purple">🏆 我学会的</button>
+    </div>
+    <a class="parent-link" href="parent.html">👨‍👩‍👧 家长管理</a>
+  </section>
+
+  <!-- ========== 闪卡 ========== -->
+  <section id="play" class="screen">
+    <div class="topbar">
+      <button id="btn-home" class="icon-btn" aria-label="回首页">🏠</button>
+      <div class="progress"><div id="progress-fill" class="progress-fill"></div></div>
+      <span id="progress-text" class="progress-text">0/0</span>
+    </div>
+
+    <div class="card-area">
+      <div id="card" class="card">
+        <div class="face front">
+          <div id="front-grid" class="front-grid"></div>
+          <p class="hint">👆 点一点，看答案</p>
+        </div>
+        <div class="face back">
+          <div id="back-emoji" class="emoji"></div>
+          <div id="back-ruby" class="ruby hanzi"></div>
+          <div id="back-words" class="words"></div>
+        </div>
+      </div>
+      <div id="feedback" class="feedback"></div>
+    </div>
+
+    <div class="play-bottom">
+      <button id="btn-speak" class="icon-btn speak" aria-label="读一读">🔊</button>
+      <div id="answer-btns" class="answer-btns">
+        <button id="btn-no"  class="big-btn pink">🤔 还不会</button>
+        <button id="btn-yes" class="big-btn green">😊 我认识</button>
+      </div>
+    </div>
+    <!-- 本关所有字词 -->
+    <div id="round-strip" class="round-strip"></div>
+  </section>
+
+  <!-- ========== 结果 ========== -->
+  <section id="result" class="screen">
+    <div class="result-box">
+      <div id="result-stars" class="result-stars"></div>
+      <h2 id="result-title" class="result-title"></h2>
+      <p id="result-text" class="result-text"></p>
+      <div id="result-missed" class="char-grid"></div>
+      <div class="result-actions">
+        <button id="btn-next"  class="big-btn green">➡️ 继续：第二关 造句</button>
+        <p id="next-hint" class="next-hint"></p>
+        <button id="btn-home2" class="big-btn blue">🏠 返回</button>
+        <div class="result-more">
+          <button id="btn-again"  class="small-link">🔄 再玩一次</button>
+          <button id="btn-missed" class="small-link">💪 练习不会的</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 第二关：造句 ========== -->
+  <section id="build" class="screen">
+    <div class="topbar">
+      <button id="btn-home4" class="icon-btn" aria-label="返回">🏠</button>
+      <h2 class="wall-title">✏️ 第二关：造句</h2>
+    </div>
+    <p class="subtitle">点下面的字和词，排成一句话！点上面的卡片可以拿掉。</p>
+    <div id="sentence" class="sentence-strip"></div>
+    <div class="build-actions">
+      <button id="btn-read"  class="icon-btn speak" aria-label="读一读">🔊</button>
+      <button id="btn-undo"  class="big-btn orange mid">↩️ 退一步</button>
+      <button id="btn-clear" class="big-btn pink mid">🧹 清空</button>
+      <button id="btn-done"  class="big-btn green mid">✅ 造好了</button>
+    </div>
+    <div id="bank" class="bank"></div>
+    <div id="punct" class="bank punct"></div>
+    <div id="my-sentences" class="my-sentences"></div>
+  </section>
+
+  <!-- ========== 我学会的字 ========== -->
+  <section id="wall" class="screen">
+    <div class="topbar">
+      <button id="btn-home3" class="icon-btn" aria-label="回首页">🏠</button>
+      <h2 class="wall-title">🏆 我学会的</h2>
+    </div>
+    <p id="wall-text" class="subtitle"></p>
+    <div id="wall-grid" class="char-grid wall-grid"></div>
+    <div id="wall-word-grid" class="char-grid wall-grid"></div>
+  </section>
+
+</div>
+<div id="confetti" class="confetti"></div>
+
+<script src="words.js"></script>
+<script src="dict.js"></script>
+<script src="store.js"></script>
+<script src="voice.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
