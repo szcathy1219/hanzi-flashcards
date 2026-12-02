@@ -1,5 +1,7 @@
 # 识字小乐园 🌈
 
+👉 **在线玩：https://szcathy1219.github.io/hanzi-flashcards/** （家长管理台：[parent.html](https://szcathy1219.github.io/hanzi-flashcards/parent.html)）
+
 给 10 岁以下小朋友的汉字闪卡游戏。纯 HTML/CSS/JS，不用安装任何东西。
 
 ## 怎么玩
