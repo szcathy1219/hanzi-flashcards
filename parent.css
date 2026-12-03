@@ -289,3 +289,23 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
   .voice-grid { grid-template-columns: 1fr; gap: 4px; }
   .toast { bottom: max(16px, env(safe-area-inset-bottom)); max-width: 90vw; text-align: center; }
 }
+
+/* ---------- 合集 ---------- */
+.collection-save { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.collection-save input[type="text"] { flex: 0 1 220px; }
+.collection-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.collection-card { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.collection-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px #ffd9d4; }
+.collection-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.collection-title { font-size: 17px; font-weight: 600; width: 9em; padding: 4px 8px; border-color: transparent; background: transparent; }
+.collection-title:hover, .collection-title:focus { border-color: var(--line); background: var(--surface); }
+.badge { font-size: 12px; background: var(--accent); color: #fff; border-radius: 999px; padding: 1px 8px; }
+.collection-chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.mini-chip { font-family: "KaiTi", "STKaiti", "Kaiti SC", serif; font-size: 18px; padding: 1px 8px; border-radius: 8px; background: #f6f3ee; }
+.mini-chip.mastered { background: #e6f6e9; }
+.mini-chip.missing { opacity: .45; text-decoration: line-through; }
+.collection-actions .btn[disabled] { opacity: .7; cursor: default; }
+@media (max-width: 640px) {
+  .collection-list { grid-template-columns: 1fr; }
+  .collection-save input[type="text"] { flex: 1 1 100%; }
+}

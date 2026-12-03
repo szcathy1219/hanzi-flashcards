@@ -129,6 +129,12 @@ button { font-family: inherit; cursor: pointer; border: none; }
   padding: 20px;
 }
 .back { transform: rotateY(180deg); background: #fffdf5; }
+/* 翻转到一半（侧面朝前）时直接隐藏背对的一面。
+   iOS Safari 里卡片内有自己图层的元素（如大字）会无视 backface-visibility 透出来，所以不能只靠它。 */
+.card .face { transition: visibility 0s linear .25s; }
+.card .back, .card.flipped .front { visibility: hidden; }
+.card.flipped .back { visibility: visible; }
+.card.no-anim .face { transition: none; }
 
 /* 田字格 */
 .tianzige {
@@ -361,6 +367,7 @@ button { font-family: inherit; cursor: pointer; border: none; }
 .pack-section > summary::-webkit-details-marker { display: none; }
 .pack-section.pack-chars > summary { border-left: 10px solid #ff8a80; }
 .pack-section.pack-words > summary { border-left: 10px solid #4fc3f7; }
+.pack-section.pack-collections > summary { border-left: 10px solid #a67cf2; }
 .pack-section > summary:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,.08); }
 .pack-count { font-size: 18px; font-weight: normal; color: #a08a70; }
 .pack-arrow { margin-left: auto; font-size: 20px; color: #c8b49a; transition: transform .25s; }

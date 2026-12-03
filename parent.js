@@ -646,8 +646,121 @@
     }
   };
 
+  // ---------- 合集 ----------
+  const sameItems = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  /** 本周重点是不是正好等于这个合集 */
+  const isActive = (c) => sameItems(c.items, weekly().items) && weekly().items.length > 0;
+  const countText = (items) => {
+    const c = items.filter(isChar).length, w = items.length - c;
+    return [c && `${c} 个字`, w && `${w} 个词`].filter(Boolean).join(" · ") || "空";
+  };
+
+  function renderCollectionSave() {
+    const input = $("#collection-name");
+    if (document.activeElement === input) return;
+    const w = weekly();
+    // 本周是从某个合集载入的 → 默认存回那个合集；否则建议下一个“第N周”
+    const from = H.getCollections().find((c) => c.name === w.title);
+    input.value = from ? from.name : H.suggestCollectionName();
+  }
+
+  function renderCollections() {
+    renderCollectionSave();
+    const list = H.getCollections();
+    const p = H.getProgress();
+    $("#collection-count").textContent = list.length ? `${list.length} 个` : "";
+    const box = $("#collection-list");
+    box.innerHTML = "";
+    if (!list.length) {
+      box.append(el("p", { class: "muted", text: "还没有合集。在上面设好本周重点后，点“💾 保存为合集”，比如存成“第1周”。" }));
+      return;
+    }
+    list.forEach((c) => {
+      const active = isActive(c);
+      const mastered = c.items.filter((k) => H.isMastered(k, p)).length;
+      const name = el("input", {
+        type: "text", value: c.name, maxlength: "20", class: "collection-title", "aria-label": "合集名字",
+        onchange: (e) => {
+          const v = e.target.value.trim();
+          if (!v) { e.target.value = c.name; return; }
+          if (v !== c.name && H.getCollections().some((x) => x.name === v)) { toast(`已经有叫“${v}”的合集了`); e.target.value = c.name; return; }
+          const wasTitle = weekly().title === c.name;
+          H.updateCollection(c.id, { name: v });
+          if (wasTitle) H.setWeekly({ title: v });
+          toast(`已改名为“${v}”`);
+          renderAll();
+        },
+      });
+      const chips = el("div", { class: "collection-chips" }, c.items.slice(0, 16).map((k) =>
+        el("span", { class: "mini-chip" + (isChar(k) ? "" : " word") + (H.isMastered(k, p) ? " mastered" : "") + (find(k) ? "" : " missing"), text: k, title: find(k)?.pinyin || "库里已没有这个字词" })));
+      if (c.items.length > 16) chips.append(el("span", { class: "muted", text: `…共 ${c.items.length} 个` }));
+      const buttons = el("div", { class: "row collection-actions" }, [
+        el("button", {
+          class: "btn primary small", type: "button", text: active ? "✓ 本周正在用" : "⭐ 设为本周重点", disabled: active ? "" : null,
+          onclick: () => {
+            const w = weekly();
+            const unsaved = w.items.length && !H.getCollections().some((x) => sameItems(x.items, w.items));
+            if (unsaved && !confirm(`本周重点里现在的 ${w.items.length} 个字词还没有保存成合集，确定换成“${c.name}”吗？`)) return;
+            H.setWeekly({ items: c.items, title: c.name });
+            flashSaved();
+            toast(`本周重点已换成“${c.name}”`);
+            renderAll();
+          },
+        }),
+        el("button", {
+          class: "btn small", type: "button", text: "⬆ 用本周内容更新",
+          title: "把上面“本周重点”里现在的字词存进这个合集",
+          onclick: () => {
+            const items = weekly().items;
+            if (!items.length) return toast("本周重点是空的");
+            if (sameItems(items, c.items)) return toast("内容一样，不需要更新");
+            if (!confirm(`用本周重点（${countText(items)}）覆盖“${c.name}”？`)) return;
+            H.updateCollection(c.id, { items });
+            toast(`已更新“${c.name}”`);
+            renderAll();
+          },
+        }),
+        el("button", {
+          class: "btn small danger-ghost", type: "button", text: "删除",
+          onclick: () => {
+            if (!confirm(`删除合集“${c.name}”？（字词本身和学习记录不会删除）`)) return;
+            H.removeCollection(c.id);
+            toast(`已删除“${c.name}”`);
+            renderAll();
+          },
+        }),
+      ]);
+      // 自己写的 el() 会把 disabled: null 设成字符串 "null"，这里手动处理
+      buttons.querySelectorAll("[disabled='null']").forEach((b) => b.removeAttribute("disabled"));
+      box.append(el("div", { class: "collection-card" + (active ? " active" : "") }, [
+        el("div", { class: "collection-head" }, [
+          name,
+          el("span", { class: "muted", text: `${countText(c.items)} · 已学会 ${mastered}/${c.items.length}` }),
+          active ? el("span", { class: "badge", text: "本周" }) : null,
+        ]),
+        chips,
+        buttons,
+      ]));
+    });
+  }
+
+  $("#save-collection").onsubmit = (e) => {
+    e.preventDefault();
+    const items = weekly().items;
+    if (!items.length) return toast("本周重点是空的，先加一些字词吧");
+    const name = $("#collection-name").value.trim() || H.suggestCollectionName();
+    const existing = H.getCollections().find((c) => c.name === name);
+    if (existing && !sameItems(existing.items, items) && !confirm(`已经有“${name}”了，用本周重点覆盖它吗？`)) return;
+    H.saveCollection(name, items);
+    H.setWeekly({ title: name }); // 小朋友首页显示合集名
+    $("#collection-name").blur();
+    toast(`已保存为“${name}”`);
+    renderAll();
+  };
+
   function renderAll() {
     renderWeekly();
+    renderCollections();
     renderLibrary();
     renderWeekSelect();
     renderStats();

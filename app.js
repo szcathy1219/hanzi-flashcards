@@ -94,6 +94,7 @@
   // trail：这一轮从哪里来，例如 [{ label: "📝 词语卡片", section: "word-section" }, { label: "🦁 动物" }]
   const SECTION_CHAR = { label: "🔤 识字卡片", section: "char-section" };
   const SECTION_WORD = { label: "📝 词语卡片", section: "word-section" };
+  const SECTION_COLLECTION = { label: "📚 我的合集", section: "collection-section" };
 
   /** 回首页；section = 顺便展开首页的哪一栏 */
   function goHome(section) {
@@ -128,7 +129,7 @@
     });
   }
 
-  function lessonCard(name, items, cls, isWord, icon) {
+  function lessonCard(name, items, cls, isWord, icon, section) {
     const mastered = items.filter((it) => isMastered(it.key)).length;
     const btn = el("button", "lesson-card " + cls);
     btn.append(
@@ -138,7 +139,7 @@
       el("div", "lesson-stat", `⭐ ${mastered} / ${items.length}`),
     );
     btn.prepend(el("div", "lesson-icon", icon));
-    btn.onclick = () => startSession(items, [isWord ? SECTION_WORD : SECTION_CHAR, { label: `${icon} ${name}` }]);
+    btn.onclick = () => startSession(items, [section || (isWord ? SECTION_WORD : SECTION_CHAR), { label: `${icon} ${name}` }]);
     return btn;
   }
 
@@ -182,6 +183,16 @@
     $("#word-section").hidden = !wlist.children.length;
     $("#word-count").textContent = `${wlist.children.length} 组 · ${nWord} 个词`;
 
+    // 家长保存的合集（第1周、第2周…），字词混合
+    const clist = $("#collection-lesson-list");
+    clist.innerHTML = "";
+    H.getCollections().forEach((c, i) => {
+      const items = c.items.map((k) => ITEMS.get(k)).filter(Boolean);
+      if (items.length) clist.append(lessonCard(c.name, items, "c" + ((i + 1) % 6), items.some((it) => it.type === "word"), "📅", SECTION_COLLECTION));
+    });
+    $("#collection-section").hidden = !clist.children.length;
+    $("#collection-count").textContent = `${clist.children.length} 个`;
+
     const review = reviewList();
     $("#btn-review").hidden = review.length === 0;
     $("#btn-review").textContent = `🔁 复习还不会的 (${review.length})`;
@@ -192,7 +203,7 @@
 
   // 首页的字包 / 词语包是可以折叠的，记住打开了哪个
   const OPEN_KEY = "hanzi-home-open";
-  ["char-section", "word-section"].forEach((id) => {
+  ["collection-section", "char-section", "word-section"].forEach((id) => {
     const d = $("#" + id);
     try { d.open = !!JSON.parse(localStorage.getItem(OPEN_KEY) || "{}")[id]; } catch (e) {}
     d.addEventListener("toggle", () => {

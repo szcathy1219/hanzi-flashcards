@@ -59,7 +59,10 @@
 
   function current() {
     const { voiceURI } = getSettings();
-    return voices.find((v) => v.voiceURI === voiceURI && usable(v)) || voices.find(usable) || null;
+    // 家长选的语音不能用时：先找正常的普通话语音，实在没有才用“趣味音”
+    return voices.find((v) => v.voiceURI === voiceURI && usable(v))
+      || voices.find((v) => usable(v) && !NOVELTY.test(v.name))
+      || voices.find(usable) || null;
   }
   /** 出问题时的备用语音：优先本机语音（不需要联网） */
   function backup(except) {

@@ -12,6 +12,7 @@
     weekly: "hanzi-weekly-v1",       // { week: "2026-11-30", title, items: ["王老师", "上", ...] } 本周重点（字词混合）
     weekStats: "hanzi-weekstats-v1", // { "2026-11-30": { 字或词: {seen, known, last} } } 按自然周统计
     sentences: "hanzi-sentences-v1", // [ { text: "王老师以前是医生。", tiles: ["王老师", ...], at: 时间戳 } ] 第二关造的句子
+    collections: "hanzi-collections-v1", // [ { id, name: "第1周", items: ["王老师", "上", ...], created, updated } ] 家长保存的合集
   };
   const MASTER_STREAK = 2; // 连续认识 2 次 = 学会
   const CUSTOM_GROUP = "自定义字";
@@ -215,6 +216,37 @@
     });
   }
 
+  // ---------- 合集（第1周 / 第2周 …） ----------
+  const getCollections = () => load(KEYS.collections, []).filter((c) => c && c.id && Array.isArray(c.items));
+  const saveCollections = (list) => save(KEYS.collections, list);
+  const findCollection = (id) => getCollections().find((c) => c.id === id) || null;
+  /** 新建或覆盖同名合集，返回合集 */
+  function saveCollection(name, items) {
+    name = String(name || "").trim() || suggestCollectionName();
+    const list = getCollections();
+    const now = Date.now();
+    let c = list.find((x) => x.name === name);
+    if (c) Object.assign(c, { items: [...new Set(items)], updated: now });
+    else list.push((c = { id: "c" + now.toString(36) + Math.random().toString(36).slice(2, 6), name, items: [...new Set(items)], created: now, updated: now }));
+    saveCollections(list);
+    return c;
+  }
+  function updateCollection(id, patch) {
+    const list = getCollections();
+    const c = list.find((x) => x.id === id);
+    if (!c) return null;
+    if (patch.items) patch.items = [...new Set(patch.items)];
+    Object.assign(c, patch, { updated: Date.now() });
+    saveCollections(list);
+    return c;
+  }
+  function removeCollection(id) { saveCollections(getCollections().filter((c) => c.id !== id)); }
+  /** 下一个合集名：已有“第3周”就建议“第4周” */
+  function suggestCollectionName() {
+    const nums = getCollections().map((c) => +(/第\s*(\d+)\s*周/.exec(c.name) || [])[1]).filter((n) => n > 0);
+    return `第${(nums.length ? Math.max(...nums) : 0) + 1}周`;
+  }
+
   // ---------- 第二关：造句 ----------
   const getSentences = () => load(KEYS.sentences, []);
   function addSentence(text, tiles) {
@@ -250,6 +282,7 @@
     getWordLessons, getAllWords, getCustomWords, setCustomWords,
     getProgress, isMastered, recordAnswer, getWeekStats, getStatWeeks,
     getWeekly, setWeekly,
+    getCollections, findCollection, saveCollection, updateCollection, removeCollection, suggestCollectionName,
     getSentences, addSentence, removeSentence,
     exportAll, importAll, resetProgress,
   };

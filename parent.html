@@ -44,6 +44,19 @@
       <button id="btn-clear-weekly" class="btn danger-ghost" type="button">清空</button>
     </form>
     <p id="quick-note" class="note"></p>
+    <form id="save-collection" class="row collection-save">
+      <input id="collection-name" type="text" maxlength="20" placeholder="合集名字，如 第1周" aria-label="合集名字">
+      <button class="btn" type="submit">💾 保存为合集</button>
+    </form>
+  </section>
+
+  <!-- 1b. 我的合集 -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>📚 我的合集 <span id="collection-count" class="muted"></span></h2>
+      <span class="muted">保存好的字词组（第1周、第2周…），随时可以设为本周重点；小朋友首页也能直接玩</span>
+    </div>
+    <div id="collection-list" class="collection-list"></div>
   </section>
 
   <!-- 2. 字库 / 词库（下拉选择分组） -->

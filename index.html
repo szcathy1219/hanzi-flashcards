@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" translate="no">
 <head>
   <meta charset="UTF-8">
+  <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#fff6d9">
@@ -22,6 +23,10 @@
       <div class="bubble">小朋友，今天想学什么呀？<br>选一组卡片，开始翻吧！</div>
     </div>
     <div id="weekly-focus" class="weekly-focus"></div>
+    <details id="collection-section" class="pack-section pack-collections">
+      <summary><span class="pack-title">📚 我的合集</span><span id="collection-count" class="pack-count"></span><span class="pack-arrow">▼</span></summary>
+      <div id="collection-lesson-list" class="lesson-list"></div>
+    </details>
     <details id="char-section" class="pack-section pack-chars">
       <summary><span class="pack-title">🔤 识字卡片</span><span id="char-count" class="pack-count"></span><span class="pack-arrow">▼</span></summary>
       <div id="lesson-list" class="lesson-list"></div>
