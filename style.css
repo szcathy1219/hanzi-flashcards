@@ -562,3 +562,14 @@ button, a, .card, summary { touch-action: manipulation; }     /* 去掉双击放
   .words { margin-top: 6px; }
   .word-chip { font-size: 18px; padding: 4px 10px; }
 }
+
+/* ---------- 闪卡页：跳过闪卡，直接造句 ---------- */
+.skip-pill {
+  flex-shrink: 0; font-size: 16px; font-weight: bold; color: #6b3fd1;
+  background: #f1eaff; border: 2px solid #d9c8ff; border-radius: 999px; padding: 6px 14px; min-height: 40px;
+}
+.skip-pill[hidden] { display: none; }
+.skip-pill:active { transform: translateY(2px); }
+@media (max-width: 600px) {
+  .skip-pill { font-size: 13px; padding: 4px 10px; min-height: 34px; }
+}

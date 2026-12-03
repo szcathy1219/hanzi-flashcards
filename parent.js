@@ -638,6 +638,16 @@
       alert("导入失败：" + err.message);
     }
   };
+  $("#btn-demo").hidden = !H.hasDemo();
+  $("#btn-demo").onclick = () => {
+    const n = window.HANZI_DEMO?.weekly?.items?.length || 0;
+    if (!confirm(`载入示例：把 ${n} 个示例字词设为本周重点（缺少的字会加进“我的字词库”）。现在的本周重点会被替换，学习记录不受影响。继续吗？`)) return;
+    H.loadDemo();
+    flashSaved();
+    toast("已载入示例数据");
+    renderAll();
+  };
+
   $("#btn-reset").onclick = () => {
     if (confirm("确定清空所有学习记录和考察统计吗？（本周重点和我的字词库会保留）")) {
       H.resetProgress();

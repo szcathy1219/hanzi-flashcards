@@ -143,6 +143,7 @@
     return btn;
   }
 
+  const WEEKLY_TRAIL = [{ label: "⭐ 本周重点" }];
   function weeklyCard(title, items) {
     const mastered = items.filter((it) => isMastered(it.key)).length;
     const hasWord = items.some((it) => it.type === "word");
@@ -156,7 +157,7 @@
       el("div", "lesson-preview hanzi" + (hasWord ? " words-preview" : ""), preview),
       el("div", "lesson-stat", `⭐ ${mastered} / ${items.length} · 点我开始！`),
     );
-    btn.onclick = () => startSession(items, [{ label: "⭐ 本周重点" }]);
+    btn.onclick = () => startSession(items, WEEKLY_TRAIL);
     return btn;
   }
 
@@ -233,6 +234,8 @@
       busy: false,
     };
     renderCrumbs("play", [...trail, { label: "第一关：闪卡" }]);
+    // 每一关都可以跳过闪卡直接造句（家长觉得这关的字已经会了时用）；造句至少要 2 张卡片
+    $("#btn-skip-build").hidden = items.length < 2;
     show("play");
     nextCard();
   }
@@ -290,6 +293,7 @@
   }
 
   function nextCard() {
+    if (S.stopped) return;
     if (!S.queue.length) return finish();
     S.cur = S.queue.shift();
     S.flipped = false;
@@ -440,7 +444,7 @@
   const PUNCT = ["，", "。", "？", "！"];
   let B = null;
 
-  function startBuild(items) {
+  function startBuild(items, trail = S ? S.trail : []) {
     B = { items: [...items], tiles: [] };
     const bank = $("#bank");
     bank.innerHTML = "";
@@ -459,7 +463,7 @@
     });
     $("#my-sentences").innerHTML = "";
     renderSentence();
-    renderCrumbs("build", [...S.trail, { label: "第二关：造句" }]);
+    renderCrumbs("build", [...trail, { label: "第二关：造句" }]);
     show("build");
   }
 
@@ -509,6 +513,12 @@
   }
 
   $("#btn-next").onclick = () => startBuild(S.items);
+  // 闪卡做到一半也可以直接去造句（用这一关全部的字词）
+  $("#btn-skip-build").onclick = () => {
+    if (!S) return;
+    S.stopped = true; // 刚答完题时还有“下一张”的定时器，标记后它不会再跳回闪卡/结果页
+    startBuild(S.items, S.trail);
+  };
   $("#btn-read").onclick = () => B && speak(sentenceText());
   $("#btn-undo").onclick = () => { if (B) { B.tiles.pop(); renderSentence(); } };
   $("#btn-clear").onclick = () => { if (B) { B.tiles = []; renderSentence(); } };

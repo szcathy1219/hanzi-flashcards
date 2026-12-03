@@ -274,7 +274,32 @@
     localStorage.removeItem(KEYS.sentences);
   }
 
+  // ---------- 示例数据（demo.js，演示用） ----------
+  const DEMO_FLAG = "hanzi-demo-seeded";
+  /** 载入示例：把示例里的字词补进“我的字词库”（已有的不动），并设为本周重点 */
+  function loadDemo() {
+    const d = window.HANZI_DEMO;
+    if (!d) return false;
+    if (d.custom?.length) {
+      const have = new Set(getCustom().map((c) => c.char));
+      setCustom([...getCustom(), ...d.custom.filter((c) => c && c.char && !have.has(c.char))]);
+    }
+    if (d.customWords?.length) {
+      const have = new Set(getCustomWords().map((w) => w.word));
+      setCustomWords([...getCustomWords(), ...d.customWords.filter((w) => w && w.word && !have.has(w.word))]);
+    }
+    if (d.weekly?.items?.length) save(KEYS.weekly, { week: weekId(), title: d.weekly.title || "本周重点", items: [...new Set(d.weekly.items)] });
+    return true;
+  }
+  // 全新访客（这个浏览器里还没有任何数据）：自动载入示例，打开就能看到“本周重点”。已有数据的不会被改动。
+  try {
+    const fresh = Object.values(KEYS).every((k) => localStorage.getItem(k) == null) && !localStorage.getItem(DEMO_FLAG);
+    if (fresh && loadDemo()) localStorage.setItem(DEMO_FLAG, "1");
+  } catch (e) {}
+
   window.HanziStore = {
+    loadDemo,
+    hasDemo: () => !!window.HANZI_DEMO,
     KEYS, MASTER_STREAK, CUSTOM_GROUP,
     CUSTOM_WORD_GROUP,
     weekId, weekLabel, lookup, suggest, suggestWord, wordPinyin,
