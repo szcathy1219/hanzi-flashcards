@@ -478,12 +478,25 @@
   function bankTile(text, pinyin, cls = "") {
     const b = el("button", "bank-tile" + ([...text].length > 1 ? " wide" : "") + cls);
     b.append(el("span", "bank-py", pinyin || ""), el("span", "bank-text hanzi", text));
+    b.dataset.text = text;
     b.onclick = () => addTile(text);
     return b;
   }
 
+  /** 标出用过的卡片：正在这句话里的变黄并显示次数；之前造好的句子里用过的打 ✓ */
+  function markBank() {
+    const count = new Map();
+    B.tiles.forEach((t) => count.set(t, (count.get(t) || 0) + 1));
+    document.querySelectorAll("#build .bank-tile[data-text]").forEach((b) => {
+      const n = count.get(b.dataset.text) || 0;
+      b.classList.toggle("in-use", n > 0);
+      if (n > 1) b.dataset.count = "×" + n; else delete b.dataset.count;
+      b.classList.toggle("used-before", B.used.has(b.dataset.text));
+    });
+  }
+
   function startBuild(items, trail = S ? S.trail : []) {
-    B = { items: [...items], tiles: [] };
+    B = { items: [...items], tiles: [], used: new Set() }; // used：这一关已造好的句子里用过的卡片
     const bank = $("#bank");
     bank.innerHTML = "";
     B.items.forEach((it) => bank.append(bankTile(it.text, it.pinyin)));
@@ -521,6 +534,7 @@
       b.onclick = () => { B.tiles.splice(i, 1); renderSentence(); };
       box.append(b);
     });
+    markBank();
   }
 
   const sentenceText = () => B.tiles.join("");
@@ -547,6 +561,7 @@
     const row = el("button", "my-sentence hanzi", "🔊 " + text);
     row.onclick = () => speak(text);
     list.firstChild.after(row);
+    B.tiles.forEach((t) => B.used.add(t));
     B.tiles = [];
     renderSentence();
   }
