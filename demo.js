@@ -86,9 +86,11 @@ window.HANZI_DEMO = {
     },
     {
       "char": "吗",
-      "pinyin": "má",
+      "pinyin": "ma",
       "words": [
-        "干吗"
+        "好吗",
+        "是吗",
+        "对吗"
       ],
       "emoji": ""
     }

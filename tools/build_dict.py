@@ -47,6 +47,8 @@ PINYIN_OVERRIDES = {
     "月亮": "yuè liang", "太阳": "tài yáng", "暖和": "nuǎn huo", "热闹": "rè nao", "聪明": "cōng ming",
     "名字": "míng zi", "学生": "xué shēng", "头发": "tóu fa", "音乐": "yīn yuè", "早上": "zǎo shang", "晚上": "wǎn shang", "便宜": "pián yi", "休息": "xiū xi", "消息": "xiāo xi", "麻烦": "má fan",
 }
+# 单字首选读音修正：语气词的轻声没有例词，按词频会排到后面（吗→má）。值：(读音, 例词)
+CHAR_PRIMARY_OVERRIDES = {"吗": ("ma", ["好吗", "是吗", "对吗"]), "呢": ("ne", ["你呢", "在哪呢"]), "啊": ("a", ["好啊", "是啊"])}
 # 常用词的手选 emoji
 WORD_EMOJI_OVERRIDES = {
     "医生": "🧑‍⚕️", "喜欢": "😍", "快乐": "😄", "开心": "😄", "朋友": "👫", "妈妈": "👩", "爸爸": "👨",
@@ -231,6 +233,10 @@ def main():
         rs = readings[ch]
         total = {r: sum(spoken.get(w, 0) for _, w in cand[ch][r]) or sum(s for s, _ in cand[ch][r]) * 1e-6 for r in rs}
         rs_sorted = sorted(rs, key=lambda r: (-total[r], rs.index(r)))
+        if ch in CHAR_PRIMARY_OVERRIDES and CHAR_PRIMARY_OVERRIDES[ch][0] in rs:
+            py, extra = CHAR_PRIMARY_OVERRIDES[ch]
+            rs_sorted = [py] + [r for r in rs_sorted if r != py]
+            cand[ch][py] = [(1e9 - i, w) for i, w in enumerate(extra)]  # 原始例词不可靠（如 线呢 其实读 ní）
         primary[ch] = rs_sorted[0]
         parts = []
         for r in rs_sorted:

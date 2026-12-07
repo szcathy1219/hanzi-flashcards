@@ -296,6 +296,7 @@
     if (S.stopped) return;
     if (!S.queue.length) return finish();
     S.cur = S.queue.shift();
+    S.picked = null;
     S.flipped = false;
     S.busy = false;
 
@@ -319,10 +320,32 @@
     box.innerHTML = "";
     S.items.forEach((it) => {
       const st = S.known.has(it.key) ? "known" : S.missed.has(it.key) ? "missed" : "pending";
-      box.append(el("span",
-        `strip-tile hanzi ${st}` + (it.type === "word" ? " wide" : "") + (it.key === S.cur?.key ? " current" : ""),
-        it.text));
+      const b = el("button",
+        `strip-tile hanzi ${st}` + (it.type === "word" ? " wide" : "") + (it.key === S.cur?.key ? " current" : "") +
+          (S.picked === it.key ? " picked" : ""),
+        it.text);
+      b.title = "点一下，马上练这张";
+      b.onclick = () => pickCard(it);
+      box.append(b);
     });
+  }
+
+  /** 家长点下方小图标：马上练这一张（已经认识的也可以再练一遍，加强记忆） */
+  function pickCard(it) {
+    if (!S || S.stopped) return;
+    if (it.key === S.cur?.key && !S.busy) { speak(it.text); return; }
+    const i = S.queue.findIndex((q) => q.key === it.key);
+    if (i >= 0) S.queue.splice(i, 1);
+    S.queue.unshift(it);
+    if (S.busy) {
+      // 正在显示表扬/鼓励：等它结束后下一张就是这张
+      S.picked = it.key;
+      renderStrip();
+      return;
+    }
+    // 当前这张还没答：放回队列，练完挑的这张再回来
+    S.queue.splice(1, 0, S.cur);
+    nextCard();
   }
 
   function flip() {
@@ -340,11 +363,12 @@
     S.busy = true;
     H.recordAnswer(S.cur.key, known);
     if (known) {
-      S.done++;
+      if (!S.known.has(S.cur.key)) S.done++; // 挑出来再练的已认识卡片不重复计数
       S.known.add(S.cur.key);
       tone(SOUND_YES);
       cheer(PRAISE);
     } else {
+      if (S.known.delete(S.cur.key)) S.done--; // 再练时又忘了：重新算没学会
       S.missed.add(S.cur.key);
       // 不会的插回去，隔两张再出现
       S.queue.splice(Math.min(2, S.queue.length), 0, S.cur);
@@ -442,18 +466,33 @@
   // ---------- 第二关：造句 ----------
   // 用本关认识的字词拼句子。卡片可以重复使用；不做语法判断，造好后读出来并保存给家长看。
   const PUNCT = ["，", "。", "？", "！"];
+  // 系统自带的常用小帮手字：把家长的字词连成句子（拼音写死，避免“的/了/和”这类多音字读错）
+  const HELPERS = [
+    ["我", "wǒ"], ["你", "nǐ"], ["他", "tā"], ["她", "tā"],
+    ["的", "de"], ["是", "shì"], ["和", "hé"], ["在", "zài"], ["有", "yǒu"],
+    ["不", "bù"], ["很", "hěn"], ["也", "yě"], ["都", "dōu"], ["了", "le"],
+    ["要", "yào"], ["想", "xiǎng"], ["去", "qù"], ["吗", "ma"], ["呢", "ne"],
+  ];
   let B = null;
+
+  function bankTile(text, pinyin, cls = "") {
+    const b = el("button", "bank-tile" + ([...text].length > 1 ? " wide" : "") + cls);
+    b.append(el("span", "bank-py", pinyin || ""), el("span", "bank-text hanzi", text));
+    b.onclick = () => addTile(text);
+    return b;
+  }
 
   function startBuild(items, trail = S ? S.trail : []) {
     B = { items: [...items], tiles: [] };
     const bank = $("#bank");
     bank.innerHTML = "";
-    B.items.forEach((it) => {
-      const b = el("button", "bank-tile" + (it.type === "word" ? " wide" : ""));
-      b.append(el("span", "bank-py", it.pinyin || ""), el("span", "bank-text hanzi", it.text));
-      b.onclick = () => addTile(it.text);
-      bank.append(b);
-    });
+    B.items.forEach((it) => bank.append(bankTile(it.text, it.pinyin)));
+    // 小帮手：去掉本关已经有的字，分区显示
+    const own = new Set(B.items.map((it) => it.text));
+    const helpers = $("#helpers");
+    helpers.innerHTML = "";
+    HELPERS.filter(([t]) => !own.has(t)).forEach(([t, py]) => helpers.append(bankTile(t, py, " helper-tile")));
+    $("#helpers-head").hidden = !helpers.children.length;
     const punct = $("#punct");
     punct.innerHTML = "";
     PUNCT.forEach((p) => {

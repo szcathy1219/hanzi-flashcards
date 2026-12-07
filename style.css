@@ -310,6 +310,10 @@ button { font-family: inherit; cursor: pointer; border: none; }
 .strip-tile.known { background: #dff5e3; color: #2f8a46; border-color: #8fd8a2; }
 .strip-tile.known::after { content: "✓"; position: absolute; top: -8px; right: -6px; font-size: 13px; background: #4cc96a; color: #fff; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-family: system-ui; }
 .strip-tile.missed { background: #fff0dc; color: #d9822b; border-color: #ffc27a; }
+.strip-tile { cursor: pointer; font-family: inherit; }
+.strip-tile:active { transform: scale(.92); }
+.strip-tile.picked { border-color: #a67cf2; border-style: dashed; color: #6b3fd1; }
+.strip-hint { margin: 6px 0 0; font-size: 14px; color: #b8a58f; text-align: center; }
 .strip-tile.current { background: #fff; color: #4a3b2c; border-color: #ff9f43; transform: scale(1.18); box-shadow: 0 3px 8px rgba(255,159,67,.4); }
 
 /* ---------- 结果页按钮 ---------- */
@@ -339,6 +343,13 @@ button { font-family: inherit; cursor: pointer; border: none; }
 .big-btn.mid { font-size: 20px; padding: 12px 20px; min-height: 56px; }
 .bank { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; width: 100%; }
 .bank.punct { margin-top: 12px; }
+.bank-head { width: 100%; margin: 4px 0 8px; font-size: 18px; color: #8a6d4f; text-align: center; }
+.bank-head small { font-size: 14px; font-weight: normal; color: #b8a58f; }
+.bank-head[hidden] { display: none; }
+.helper-head { margin-top: 18px; padding-top: 12px; border-top: 2px dashed #e3d7c6; }
+.bank-tile.helper-tile { min-width: 60px; padding: 4px 10px 6px; border-color: #bfe8c9; box-shadow: 0 5px 0 #bfe8c9; background: #f6fff8; }
+.bank-tile.helper-tile:active { box-shadow: 0 1px 0 #bfe8c9; }
+.helper-tile .bank-text { font-size: 32px; }
 .bank-tile {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   min-width: 76px; padding: 6px 12px 8px;
@@ -542,6 +553,11 @@ button, a, .card, summary { touch-action: manipulation; }     /* 去掉双击放
   .bank-text { font-size: 30px; }
   .bank-py { font-size: 13px; }
   .punct-tile { min-width: 48px; min-height: 48px; font-size: 28px; }
+  .helper-tile { min-width: 46px; padding: 2px 6px 4px; }
+  .helper-tile .bank-text { font-size: 24px; }
+  .bank-head { font-size: 15px; margin: 2px 0 6px; }
+  .helper-head { margin-top: 12px; padding-top: 8px; }
+  .strip-hint { font-size: 11px; margin-top: 2px; }
   .my-sentence { font-size: 22px; }
   .wall-title { font-size: 26px; }
 }
@@ -555,7 +571,7 @@ button, a, .card, summary { touch-action: manipulation; }     /* 去掉双击放
   #btn-no { order: 1; } .speak { order: 2; width: 50px; height: 50px; font-size: 24px; } #btn-yes { order: 3; }
   .answer-btns .big-btn { min-height: 46px; padding: 8px 16px; font-size: 18px; }
   .answer-btns:not(.show) .big-btn { visibility: hidden; }
-  .round-strip { display: none; }
+  .round-strip, .strip-hint { display: none; }
   .hint { display: none; }
   .emoji { font-size: 34px; }
   .ruby-ch { font-size: 18vh; } .ruby-py { font-size: 6vh; }
