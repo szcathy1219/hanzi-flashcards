@@ -276,7 +276,7 @@
 
   // ---------- 示例数据（demo.js，演示用） ----------
   const DEMO_FLAG = "hanzi-demo-seeded";
-  /** 载入示例：把示例里的字词补进“我的字词库”（已有的不动），并设为本周重点 */
+  /** 载入示例：把示例里的字词和合集补进来（已有的不动），并设为本周重点 */
   function loadDemo() {
     const d = window.HANZI_DEMO;
     if (!d) return false;
@@ -287,6 +287,11 @@
     if (d.customWords?.length) {
       const have = new Set(getCustomWords().map((w) => w.word));
       setCustomWords([...getCustomWords(), ...d.customWords.filter((w) => w && w.word && !have.has(w.word))]);
+    }
+    if (d.collections?.length) {
+      // 合集：同名的已有合集不动，只补上没有的
+      const have = new Set(getCollections().map((c) => c.name));
+      d.collections.filter((c) => c && c.name && c.items?.length && !have.has(c.name)).forEach((c) => saveCollection(c.name, c.items));
     }
     if (d.weekly?.items?.length) save(KEYS.weekly, { week: weekId(), title: d.weekly.title || "本周重点", items: [...new Set(d.weekly.items)] });
     return true;

@@ -50,9 +50,10 @@
 - **数据备份**：导出 / 导入 JSON 文件，换设备时用；也可以清空学习记录。
 
 ## 示例数据
-第一次打开时会自动载入一周示例「本周重点」（来自 `demo.js`，内容同 [samples/demo-week.json](samples/demo-week.json)），
-方便直接体验。已有数据不会被覆盖；家长台「数据备份 → 📦 载入示例数据」可以随时再载入。
-想换成自己的示例：在家长台导出备份，把其中的 `weekly` 和 `custom` 替换进 `demo.js` 和 `samples/demo-week.json`。
+第一次打开时会自动载入示例（来自 `demo.js`，内容同 [samples/demo-week.json](samples/demo-week.json)）：
+合集「📚 第1周」（14 个字词）和「📚 第2周」（22 个字词），本周重点 = 第2周，方便直接体验。
+已有数据不会被覆盖；家长台「数据备份 → 📦 载入示例数据」可以随时再载入（同名合集不会被改）。
+想换成自己的示例：在家长台导出备份，把其中的 `weekly`、`collections`、`custom`、`customWords` 替换进 `demo.js` 和 `samples/demo-week.json`。
 
 ## 修改字库
 只需要编辑 `words.js`，格式：

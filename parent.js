@@ -640,8 +640,12 @@
   };
   $("#btn-demo").hidden = !H.hasDemo();
   $("#btn-demo").onclick = () => {
-    const n = window.HANZI_DEMO?.weekly?.items?.length || 0;
-    if (!confirm(`载入示例：把 ${n} 个示例字词设为本周重点（缺少的字会加进“我的字词库”）。现在的本周重点会被替换，学习记录不受影响。继续吗？`)) return;
+    const d = window.HANZI_DEMO || {};
+    const n = d.weekly?.items?.length || 0;
+    const cols = (d.collections || []).map((c) => c.name).join("、");
+    if (!confirm(`载入示例：把「${d.weekly?.title || "示例"}」${n} 个字词设为本周重点` +
+      (cols ? `，并加入合集 ${cols}（同名的合集不会被改）` : "") +
+      `。缺少的字词会加进“我的字词库”。现在的本周重点会被替换，学习记录不受影响。继续吗？`)) return;
     H.loadDemo();
     flashSaved();
     toast("已载入示例数据");
